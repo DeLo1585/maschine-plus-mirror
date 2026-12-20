@@ -1,9 +1,54 @@
-git --version
-cd $HOME\Documents
-git clone https://github.com/DeLo1585/maschine-plus-mirror.git
-cd maschine-plus-mirror
-mkdir .github\workflows -Force
-Copy-Item $HOME\Downloads\release.yml .github\workflows\release.yml
-git add .github/workflows/release.yml
-git commit -m "Add release workflow"
-git push
+name: Release
+
+# Started by hand: Actions → Release → Run workflow → enter the version.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without v (must match package.json, e.g. 0.9.4)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          if [ "$PKG" != "$INPUT_VERSION" ]; then
+            echo "::error::package.json says $PKG, not $INPUT_VERSION"; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$PKG" >/dev/null; then
+            echo "::error::Tag v$PKG already exists"; exit 1
+          fi
+          echo "VERSION=$PKG" >> "$GITHUB_ENV"
+
+      - name: Build packages
+        run: sh scripts/package.sh
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} f && /^(## )?\[[0-9]/ {exit} f' CHANGELOG.md > notes.md
+          if [ -z "$(tr -d '[:space:]' < notes.md)" ]; then
+            echo "::error::No section for $VERSION in CHANGELOG.md"; exit 1
+          fi
+          printf '\nRequires Node.js 18.17 or newer. When updating, keep your `settings.json`. Checksums are in `SHA256SUMS.txt`.\n\nUnofficial, free and non-commercial. Not affiliated with Native Instruments.\n' >> notes.md
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "M+ Mirror $VERSION" --notes-file notes.md --draft
+          gh release edit "v$VERSION" --draft=false --latest
