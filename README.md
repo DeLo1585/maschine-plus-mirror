@@ -1,0 +1,97 @@
+# M+ Mirror (v0.9.0)
+
+**English** · [Deutsch](README.de.md)
+
+Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, plus the pads, groups and the buttons whose state the Maschine+ MCP server provides. The view scales to the window size. The program only reads and never changes anything on the Maschine.
+
+**Purpose:** a local helper while you set up your Maschine+ – checking sounds, pads, scripts and skins, or taking screenshots of the displays on your computer. It is not meant for live performance.
+
+**Unofficial, free and non-commercial.** Not affiliated with Native Instruments – see [Disclaimer](#disclaimer).
+
+## Requirements
+- Node.js 18.17 or newer (Windows, macOS or Linux), no other packages
+- On the Maschine+: Settings → SYSTEM → ADVANCED → MCP Server on
+- Computer and Maschine on the same network
+
+## Start and quit
+- Windows: double-click `start.cmd`
+- macOS/Linux: `./start.sh`
+- or anywhere: `npm start`
+
+The program opens in its own window (Edge or Chrome in app mode, without an address bar). If neither is installed, it opens your default browser (for example Firefox or Safari). You can change this under Settings → "Open on start", or open `http://localhost:8765` yourself in any browser.
+
+**Quit** (top right) stops the program and closes the console window. The console only stays open after an error, so you can read the message.
+
+`settings.json` is created on first start. Don't overwrite it when updating, so your settings are kept.
+
+## Usage
+- **Settings:** address (name or IP), port, view, intervals, crossfade, language, window, interface port. "Test connection" checks without saving. The path `/mcp` is fixed (can be changed in `settings.json` under `"path"` if ever needed).
+- **Displays only** / key **V:** hides pads and buttons, the displays get bigger. Saved as a setting.
+- **Screenshot** / key **S:** saves both displays as a PNG to your downloads folder.
+- **Pause** / **space bar:** pauses polling.
+- Hovering over a button shows where its state comes from.
+- The text of the status line at the bottom can be selected and copied.
+
+## What is shown
+| Element | State | Source |
+|---|---|---|
+| Displays | real, with crossfade | `get_hardware_screenshot` (only changed images are sent) |
+| Pads 1–16 | color, name, muted, selected, empty | `list_sounds` |
+| Groups A–H | color, name, muted, selected, bank | `list_groups` |
+| PLAY, REC | real | `get_transport` |
+| RESTART (Loop) | yellow when loop is on | `get_transport.loop_active` |
+| PAD MODE | derived (on when Keyboard, Chords and Step are off) | – |
+| KEYBOARD | keyboard mode without chords | `get_note_settings.keyboard_mode`, `get_scale_engine.chord_mode` = Off |
+| CHORDS | keyboard mode with chords | `keyboard_mode` and `chord_mode` ≠ Off |
+| STEP | detected on the display | "STEP MODE" label top left of the left display, compared with a stored mask |
+| LOCK | on with snapshot lock (derived) | `get_perform_settings` |
+| Header | project, BPM, CPU, scale, Link, Ideas/Song | `get_project`, `get_performance`, `get_scale_engine`, `get_system_settings`, `get_arranger` |
+
+Hidden because the MCP server doesn't provide their state: CHANNEL, PLUG-IN, ARRANGER, MIXER, BROWSER, SAMPLING, PAGE, FILE, SETTINGS, AUTO, MACRO, the 8 display buttons, knobs, encoder, VOLUME, SWING, TEMPO, NOTE REPEAT, touch strip with PITCH/MOD/PERFORM/NOTES, ERASE, TAP, FOLLOW, STOP, SHIFT, FIXED VEL, SCENE, PATTERN, EVENTS, VARIATION, DUPLICATE, SELECT, SOLO, MUTE and pressed pads.
+
+## Polling
+Three separate loops run at the same time so they don't slow each other down:
+- **Displays** (`screenshotIntervalMs`, default 1000, from 200 ms)
+- **Pads/buttons** (`padsIntervalMs`, default 250, from 200 ms): `get_transport`, `list_groups`, `list_sounds`, `get_note_settings`, in parallel
+- **Info** (`infoIntervalMs`, default 2000): `get_project`, `get_performance`, `get_scale_engine`, `get_perform_settings`, `get_arranger`, plus `get_system_settings` every 10 s, in parallel
+
+The interface receives changes immediately (long polling). At most 3 requests run against the Maschine at the same time, across all loops.
+
+## Languages
+English (default), German, French, Spanish. Switch under Settings → Program → Language. The language applies to the interface, error messages, the console and the frame rate test. Language files are in `public/i18n/<code>.json`. To add a language, copy `en.json`, translate the texts, and it appears in the list automatically.
+
+## Look
+Pads and buttons are drawn like backlit rubber pads: brighter in the middle, darker at the edges, colors slightly muted. The selected sound and group are fully lit, the others dimmed, muted ones much darker.
+
+## Crossfade
+Setting "Crossfade (ms)", default 150, 0 = off. It is automatically limited to 80 % of the display interval so consecutive images don't blur into each other.
+
+## Colors
+Maschine color numbers → RGB in `public/app.js` (`PALETTE`). Measured: 0, 1, 3, 6, 8, 10. The others are estimated.
+
+## Safety
+- **Read-only by design.** `src/mcp.mjs` contains a fixed list of the read-only MCP tools M+ Mirror may call (`READ_ONLY_TOOLS`). Every other tool is refused before a request leaves your computer. The display screenshot is always requested without arguments, so it never writes a file on the Maschine.
+- **Local only.** The interface listens on `127.0.0.1` and is not reachable from other devices. It only answers requests addressed to `localhost`/`127.0.0.1`, and changes need a JSON request with its own header, so other websites in your browser can't control it.
+- **`settings.json`** is checked at every start. Invalid values fall back to the default and are reported in the console.
+- **The Maschine+ MCP server itself has no password** and can be reached by every device on your network, by M+ Mirror and by any other MCP client. Switch it on only while you need it and only on networks you trust, as Native Instruments also recommends.
+
+## Measuring the frame rate
+`bench.cmd` (or `npm run bench`) measures at 1, 2, 4 and 5 images per second (down to the 200 ms minimum) and stops at the first audio overload. Pause M+ Mirror first and let a project play on the Maschine.
+
+## Files
+- `server.mjs` – program: MCP polling, local web server (127.0.0.1 only), opens the window
+- `src/mcp.mjs` – small MCP client (Streamable HTTP)
+- `src/i18n.mjs`, `public/i18n/` – translations
+- `public/` – interface
+- `bench.mjs`, `bench.cmd` – frame rate test
+- `start.cmd`, `start.sh` – launchers
+- `package.json`, `LICENSE` (MIT)
+
+## Disclaimer
+**Unofficial project.** M+ Mirror is a free, non-commercial hobby project. It is not affiliated with, endorsed, sponsored or supported by Native Instruments or any of its affiliates. Native Instruments, Maschine and Maschine+ are trademarks of their respective owners. They are used here only to describe which device this tool works with.
+
+**No connection to Native Instruments.** The program only talks to the Maschine+ in your own local network, through the MCP server built into its firmware. It makes no connections to the internet or to any Native Instruments service, collects no data and sends no telemetry.
+
+**No support from Native Instruments.** Please don't contact Native Instruments support about this tool. Questions and bug reports belong in this project's issue tracker.
+
+**No warranty, use at your own risk.** The software is provided "as is", without warranty of any kind, as set out in the license (`LICENSE`). To the extent permitted by applicable law, the authors are not liable for any damage, including loss of data, projects or settings, or malfunctions of your device or computer. M+ Mirror only uses read-only functions, but using the MCP server and third-party tools is at your own risk.

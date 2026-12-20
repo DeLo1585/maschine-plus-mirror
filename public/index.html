@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M+ Mirror</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span id="dot" class="dot"></span><strong>M+ Mirror</strong><span id="ver" class="muted"></span></div>
+  <div class="info">
+    <span id="project" class="project">–</span>
+    <span class="chip"><span id="bpm">–</span> BPM</span>
+    <span class="chip">CPU <span id="cpu">–</span></span>
+    <span class="chip" id="chipScale" hidden></span>
+    <span class="chip" id="chipLink" hidden>Link</span>
+    <span class="chip" id="chipView" hidden></span>
+  </div>
+  <div class="actions">
+    <button id="btnView" data-i18n="btn.viewDisplays" data-i18n-title="title.view">Displays only</button>
+    <button id="btnPause" data-i18n="btn.pause" data-i18n-title="title.pause">Pause</button>
+    <button id="btnSave" data-i18n="btn.screenshot" data-i18n-title="title.screenshot">Screenshot</button>
+    <button id="btnSettings" data-i18n="btn.settings" data-i18n-title="title.settings">Settings</button>
+    <button id="btnExit" class="danger" data-i18n="btn.exit" data-i18n-title="title.exit">Quit</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="device">
+    <section class="screens">
+      <div class="screen" id="screenL"><canvas width="480" height="272"></canvas><canvas width="480" height="272"></canvas></div>
+      <div class="screen" id="screenR"><canvas width="480" height="272"></canvas><canvas width="480" height="272"></canvas></div>
+    </section>
+
+    <section class="lower">
+      <div class="left">
+        <div class="zone">
+          <div class="label"><span data-i18n="label.groups">GROUPS</span> <span id="bank" class="muted"></span></div>
+          <div class="groups" id="zGroups"></div>
+        </div>
+        <div class="zone">
+          <div class="label" data-i18n="label.transport">TRANSPORT</div>
+          <div class="row3" id="zTransport"></div>
+        </div>
+        <div class="zone">
+          <div class="label" data-i18n="label.perform">PERFORM</div>
+          <div class="row3" id="zPerf"></div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="row4 padmodes" id="zPadModes"></div>
+        <div class="label"><span data-i18n="label.pads">PADS</span> <span id="groupName" class="muted"></span></div>
+        <div class="pads" id="pads"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="statusbar" class="statusbar">
+  <span id="sbState" class="sb-state">connecting …</span>
+  <span id="sbUrl" class="sb-url"></span>
+  <span id="sbMetrics" class="sb-metrics">
+    <span class="sb-m" data-i18n-title="status.displayTitle"><em data-i18n="status.display">Display</em><b id="sbDisp">–</b></span>
+    <span class="sb-m" data-i18n-title="status.padsTitle"><em data-i18n="status.pads">Pads/buttons</em><b id="sbPads">–</b></span>
+    <span class="sb-m" data-i18n-title="status.infoTitle"><em data-i18n="status.info">Info</em><b id="sbInfo">–</b></span>
+    <span class="sb-m" data-i18n-title="status.ageTitle"><em data-i18n="status.age">Last poll</em><b id="sbAge">–</b></span>
+  </span>
+</footer>
+
+<div id="ended" class="ended" hidden>
+  <div><h2 data-i18n="ended.title">M+ Mirror has been closed</h2><p data-i18n="ended.text">You can close this window now.</p></div>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2 data-i18n="settings.title">Settings</h2>
+    <fieldset>
+      <legend data-i18n="settings.server">Maschine+ MCP server</legend>
+      <label><span data-i18n="settings.host">Address (name or IP)</span><input name="host" required></label>
+      <label><span data-i18n="settings.port">Port</span><input name="port" type="number" min="1" max="65535" required></label>
+      <div class="url muted"><span data-i18n="settings.url">Resulting URL:</span> <code id="urlPreview"></code></div>
+    </fieldset>
+    <fieldset>
+      <legend data-i18n="settings.display">Display</legend>
+      <label><span data-i18n="settings.view">View</span>
+        <select name="view">
+          <option value="full" data-i18n="settings.viewFull">Displays with pads and buttons</option>
+          <option value="displays" data-i18n="settings.viewDisplays">Displays only</option>
+        </select>
+      </label>
+      <div class="row">
+        <label><span data-i18n="settings.screenshotInterval">Displays every (ms)</span><input name="screenshotIntervalMs" type="number" min="200" max="60000" step="50" required></label>
+        <label><span data-i18n="settings.fade">Crossfade (ms, 0 = off)</span><input name="fadeMs" type="number" min="0" max="1000" step="10" required></label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="settings.padsInterval">Pads/buttons every (ms)</span><input name="padsIntervalMs" type="number" min="200" max="60000" step="50" required></label>
+        <label><span data-i18n="settings.infoInterval">Info (project, CPU, scale) every (ms)</span><input name="infoIntervalMs" type="number" min="500" max="60000" step="500" required></label>
+      </div>
+      <div class="muted small" data-i18n="settings.parallelNote">Displays, pads and info are polled at the same time in three separate loops.</div>
+    </fieldset>
+    <fieldset>
+      <legend data-i18n="settings.program">Program</legend>
+      <div class="row">
+        <label><span data-i18n="settings.language">Language</span><select name="lang" id="langSelect"></select></label>
+        <label><span data-i18n="settings.openWindow">Open on start</span>
+          <select name="openWindow">
+            <option value="app" data-i18n="settings.openApp">own window (Edge/Chrome)</option>
+            <option value="browser" data-i18n="settings.openBrowser">default browser</option>
+            <option value="none" data-i18n="settings.openNone">nothing</option>
+          </select>
+        </label>
+        <label><span data-i18n="settings.uiPort">Port of this interface</span><input name="uiPort" type="number" min="1024" max="65535" required></label>
+      </div>
+      <div class="muted small" data-i18n="settings.restartNote">Window and port take effect at the next start.</div>
+    </fieldset>
+    <fieldset class="about">
+      <legend data-i18n="about.title">About</legend>
+      <p id="aboutText" class="muted small"></p>
+    </fieldset>
+    <div id="testResult" class="test"></div>
+    <div class="buttons">
+      <button type="button" id="btnTest" data-i18n="settings.test">Test connection</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnCancel" data-i18n="settings.cancel">Cancel</button>
+      <button type="button" id="btnStore" class="primary" data-i18n="settings.save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
