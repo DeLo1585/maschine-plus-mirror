@@ -390,11 +390,34 @@ $("btnSettings").onclick = () => {
   for (const [code, name] of Object.entries(current.languages || { en: "English" })) sel.add(new Option(name, code));
   for (const k of fields) form.elements[k].value = current.settings[k] ?? "";
   $("aboutText").textContent = t("about.text", { v: "v" + current.version });
+  $("logPath").textContent = current.about?.logFile || "–";
+  $("helpResult").textContent = ""; $("helpResult").className = "test";
+  const q = new URLSearchParams({ template: "bug_report.yml", version: current.version, os: current.about?.system || "", browser: navigator.userAgent });
+  $("linkIssue").href = "https://github.com/DeLo1585/maschine-plus-mirror/issues/new?" + q.toString();
   $("testResult").textContent = ""; $("testResult").className = "test";
   updatePreview();
   $("dlg").showModal();
 };
 $("btnCancel").onclick = () => $("dlg").close();
+
+// Copies a problem report (versions, settings, last log lines, without IP addresses) to the clipboard
+$("btnReport").onclick = async () => {
+  const hr = $("helpResult");
+  try {
+    const text = (await (await fetch("/api/report")).text()) + `\n- Browser: ${navigator.userAgent}\n`;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {   // older browsers: copy through a hidden text field
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove();
+      if (!ok) throw new Error("copy");
+    }
+    hr.className = "test ok"; hr.textContent = t("help.copied");
+  } catch {
+    hr.className = "test err"; hr.textContent = t("help.copyFailed");
+  }
+};
 
 $("btnTest").onclick = async () => {
   const tr = $("testResult");

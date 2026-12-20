@@ -1,0 +1,25 @@
+name: Feature request
+description: An idea for M+ Mirror
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        M+ Mirror can only show what the MCP server of the Maschine+ provides. Buttons, knobs and pressed pads without a state in the MCP server can't be shown, and M+ Mirror never changes anything on the Maschine.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe what you want to see or do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What would it help you with, for example while setting up sounds, scripts or skins?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Anything you tried or other ways it could work.

@@ -3,15 +3,9 @@
 Thanks for helping! M+ Mirror is a small, free hobby project, so please be patient with answers. By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Reporting a bug
-Open an [issue](https://github.com/DeLo1585/maschine-plus-mirror/issues) and include:
-- M+ Mirror version (shown in the settings under About)
-- operating system and browser
-- Node.js version (`node -v`)
-- Maschine+ firmware version
-- what you did, what you expected and what happened
-- the console output, if there is an error
+The easiest way: in M+ Mirror open **Settings → Problems?**, click **Copy report**, then **Report a problem on GitHub** and paste the report into the form. The report contains the versions, your settings and the last lines of `mplus-mirror.log`, without IP addresses.
 
-Please remove private details such as IP addresses from logs before you post them. Security problems don't belong in public issues, see [SECURITY.md](SECURITY.md).
+Without M+ Mirror at hand, open a [bug report](https://github.com/DeLo1585/maschine-plus-mirror/issues/new?template=bug_report.yml) and describe what you did, what you expected and what happened. Please check logs for private information before you post them. Security problems don't belong in public issues, see [SECURITY.md](SECURITY.md).
 
 ## Suggesting a feature
 Open an issue and describe what you want to see or do and why. Keep in mind that M+ Mirror can only show what the Maschine+ MCP server provides. Buttons, knobs and pressed pads without a state in the MCP server can't be shown.

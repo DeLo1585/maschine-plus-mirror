@@ -1,4 +1,4 @@
-# M+ Mirror (v0.9.5)
+# M+ Mirror (v0.9.6)
 
 Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, plus the pads, groups and the buttons whose state the Maschine+ MCP server provides. The view scales to the window size. The program only reads and never changes anything on the Maschine.
 
@@ -66,6 +66,13 @@ The program opens as a tab in your default browser. You can switch to its own wi
 - The text of the status line at the bottom can be selected and copied.
 - **Update** button (top left, next to the name): appears when a newer version is available on GitHub and opens its download page.
 
+## Problems and log file
+M+ Mirror writes everything the console shows into `mplus-mirror.log` in its program folder, plus a few connection details (repeated requests, new sessions) that would only clutter the console. Above 1 MB the file is renamed to `mplus-mirror.old.log` and a new one is started.
+
+If something doesn't work, open **Settings → Problems?**:
+- **Copy report** copies the versions, your settings and the last log lines to the clipboard. IP addresses, a custom Maschine address and your home folder are removed.
+- **Report a problem on GitHub** opens a [bug report](https://github.com/DeLo1585/maschine-plus-mirror/issues/new?template=bug_report.yml) with version, system and browser already filled in. Paste the report into the last field.
+
 ## Update check
 M+ Mirror asks GitHub at start and then once a day whether a newer release exists (`https://api.github.com/repos/DeLo1585/maschine-plus-mirror/releases/latest`, or the release page on `github.com` if the API refuses, for example because its hourly limit is used up on a shared network). If there is one, a green **Update** button appears next to the name and the console shows the link. Nothing is downloaded or installed automatically: you download the new package yourself, unpack it and copy your `settings.json` over.
 
@@ -128,6 +135,7 @@ Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](
 - `server.mjs` – program: MCP polling, local web server (127.0.0.1 only), opens the browser tab or window
 - `src/mcp.mjs` – small MCP client (Streamable HTTP)
 - `src/update.mjs` – optional update check against GitHub
+- `src/log.mjs` – log file `mplus-mirror.log`
 - `src/i18n.mjs`, `public/i18n/` – translations
 - `public/` – interface
 - `docs/images/` – screenshots for this README

@@ -12,11 +12,25 @@ import { fileURLToPath } from "node:url";
 import { McpClient, buildUrl } from "./src/mcp.mjs";
 import { translator, languages } from "./src/i18n.mjs";
 import { fetchLatest, isNewer } from "./src/update.mjs";
+import { createLog } from "./src/log.mjs";
+import os from "node:os";
+import util from "node:util";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 const SETTINGS_FILE = path.join(ROOT, "settings.json");
 const PUBLIC = path.join(ROOT, "public");
+
+// Everything shown in the console also goes into mplus-mirror.log (see src/log.mjs).
+const logFile = createLog(ROOT);
+const consoleLog = console.log;
+console.log = (...args) => { consoleLog(...args); logFile.write(util.format(...args)); };
+logFile.write(`---- M+ Mirror ${VERSION} started – ${os.type()} ${os.release()} (${process.platform} ${process.arch}), Node.js ${process.version}`);
+process.on("uncaughtException", (err) => {
+  logFile.write(`Crash: ${err?.stack || err}`);
+  console.error(err);
+  process.exit(1);
+});
 
 const DEFAULTS = {
   host: "maschine-plus.local",
@@ -175,6 +189,7 @@ const errText = (err) =>
 function newClient() {
   const c = new McpClient(buildUrl(settings), {
     onConnect: (info) => { status.serverInfo = info; console.log(t("log.connected", { url: c.url })); },
+    onEvent: (text) => logFile.write(`[connection] ${text}`),   // log file only, not the console
   });
   return c;
 }
@@ -213,6 +228,43 @@ function publishState(next) {
     status.stateTime = Date.now();
     for (const w of stateWaiters.splice(0)) w();
   }
+}
+
+// ---------- Problem report ----------
+
+const ABOUT = {
+  system: `${os.type()} ${os.release()} (${process.platform} ${process.arch})`,
+  node: process.version,
+  logFile: logFile.file,
+};
+
+// Text for a bug report: versions, settings and the last log lines, without IP addresses,
+// a custom Maschine address or the user's home folder.
+async function buildReport() {
+  let app = null;
+  try { if (client.ready) app = await client.callJson("get_app_info"); } catch { /* not connected */ }
+  const s = settings;
+  const lines = [
+    "### M+ Mirror report",
+    `- M+ Mirror: ${VERSION}`,
+    `- System: ${ABOUT.system}`,
+    `- Node.js: ${ABOUT.node}`,
+    `- Maschine: ${app ? `${app.product ?? "?"} ${app.version ?? ""}${app.standalone ? " (standalone)" : ""}` : "not connected"}`,
+    `- MCP server: ${status.serverInfo ? `${status.serverInfo.name ?? "?"} ${status.serverInfo.version ?? ""}` : "–"}`,
+    `- Connection: ${status.connected ? "connected" : "not connected"}${status.error ? ` – last error: ${status.error}` : ""}`,
+    `- Settings: displays ${s.screenshotIntervalMs} ms, pads ${s.padsIntervalMs} ms, info ${s.infoIntervalMs} ms, crossfade ${s.fadeMs} ms, view ${s.view}, language ${s.lang}, open ${s.openWindow}, update check ${s.updateCheck ? "on" : "off"}, address ${s.host === DEFAULTS.host ? DEFAULTS.host : "custom"}, port ${s.port}`,
+    "",
+    logFile.enabled ? "Last log lines:" : "Log file could not be written.",
+    "```",
+    ...logFile.tail(150),
+    "```",
+  ];
+  let text = lines.join("\n");
+  if (s.host !== DEFAULTS.host) text = text.split(s.host).join("<maschine>");
+  text = text.replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g, "x.x.x.x");
+  const home = os.homedir();
+  if (home && home.length > 3) text = text.split(home).join("~");
+  return text;
 }
 
 // ---------- Update check (optional, the only connection outside the local network) ----------
@@ -358,7 +410,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === "/api/state" && req.method === "GET") {
       // long poll: with ?after=… the answer comes as soon as something changes, at the latest after 1 s
       const after = Number(u.searchParams.get("after") || 0);
-      const send = () => sendJson(res, 200, { version: VERSION, update, paused, settings, status, device, url: client.url, languages: LANGS });
+      const send = () => sendJson(res, 200, { version: VERSION, update, about: ABOUT, paused, settings, status, device, url: client.url, languages: LANGS });
       if (!u.searchParams.has("after") || status.stateTime > after) return send();
       return longPoll(req, res, stateWaiters, 1000, send);
     }
@@ -402,6 +454,10 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: false, url: test.url, error: errText(err) });
       }
     }
+    if (u.pathname === "/api/report" && req.method === "GET") {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(await buildReport());
+    }
     if (u.pathname === "/api/settings" && req.method === "POST") {
       const { s, errors } = validateSettings(await readBody(req));
       if (errors.length) return sendJson(res, 400, { ok: false, error: errors.join("; ") });
@@ -441,6 +497,7 @@ server.on("error", (err) => {
 server.listen(settings.uiPort, "127.0.0.1", () => {
   console.log(t("log.start", { v: VERSION, url: `http://localhost:${settings.uiPort}` }));
   console.log(t("log.maschine", { url: client.url }));
+  console.log(t("log.file", { path: logFile.file }));
   startLoops();
   checkUpdate();
   setInterval(checkUpdate, 24 * 60 * 60 * 1000);

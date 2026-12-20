@@ -51,9 +51,10 @@ export class McpClient {
   #connecting = null;
   #failures = 0;
 
-  constructor(url, { timeoutMs = 10000, clientName = "mplus-mirror", onConnect = null } = {}) {
+  constructor(url, { timeoutMs = 10000, clientName = "mplus-mirror", onConnect = null, onEvent = null } = {}) {
     this.url = url;
     this.onConnect = onConnect;   // called once per new session
+    this.onEvent = onEvent;       // details for the log file (retries, new sessions)
     this.timeoutMs = timeoutMs;
     this.clientName = clientName;
     this.sessionId = null;
@@ -93,6 +94,7 @@ export class McpClient {
     if (res.status === 404 && this.sessionId) {
       this.sessionId = null;
       this.ready = false;
+      this.onEvent?.("session expired, starting a new one");
       throw new Error("Session expired, reconnecting");
     }
     if (message.id === undefined || res.status === 202) return null;
@@ -167,8 +169,16 @@ export class McpClient {
         this.#failures = 0;
         break;
       } catch (err) {
-        if (attempt === 1 && this.ready && isRetryable(err)) continue;   // read-only: safe to repeat once
-        if (++this.#failures >= FAILURES_BEFORE_RECONNECT) this.ready = false;
+        const code = err?.cause?.code || err?.code || err?.name || "error";
+        if (attempt === 1 && this.ready && isRetryable(err)) {   // read-only: safe to repeat once
+          this.onEvent?.(`${name}: connection dropped (${code}), sent again`);
+          continue;
+        }
+        this.onEvent?.(`${name} failed: ${err.message}${err?.cause?.code ? ` (${err.cause.code})` : ""}`);
+        if (++this.#failures >= FAILURES_BEFORE_RECONNECT && this.ready) {
+          this.ready = false;
+          this.onEvent?.(`${FAILURES_BEFORE_RECONNECT} failed requests in a row, starting a new session`);
+        }
         throw err;
       }
     }

@@ -2,6 +2,13 @@
 
 All notable changes to M+ Mirror are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.6] – 2026-12-20
+
+### Added
+- Log file `mplus-mirror.log` in the program folder: everything the console shows, plus connection details such as repeated requests and new sessions. Above 1 MB it is renamed to `mplus-mirror.old.log`.
+- Settings → **Problems?**: shows where the log file is, **Copy report** copies versions, settings and the last log lines without IP addresses, and **Report a problem on GitHub** opens a prefilled bug report.
+- Issue forms for bug reports and feature requests.
+
 ## [0.9.5] – 2026-12-20
 
 ### Fixed
@@ -47,6 +54,7 @@ First public release.
 - At most 3 parallel requests to the Maschine, 10 s timeout, 5 MB response limit, polling intervals of at least 200 ms.
 - `settings.json` is validated at every start.
 
+[0.9.6]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.6
 [0.9.5]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.5
 [0.9.4]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.4
 [0.9.3]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.3

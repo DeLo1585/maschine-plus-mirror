@@ -121,6 +121,16 @@
       </div>
       <div class="muted small" data-i18n="settings.restartNote">Window and port take effect at the next start.</div>
     </fieldset>
+    <fieldset>
+      <legend data-i18n="help.title">Problems?</legend>
+      <p class="muted small" data-i18n="help.text">If something doesn't work: copy the report and paste it into a bug report on GitHub. It contains the versions, your settings and the last log lines, without IP addresses.</p>
+      <p class="muted small"><span data-i18n="help.logFile">Log file</span>: <code id="logPath" class="selectable"></code></p>
+      <div class="row">
+        <button type="button" id="btnReport" data-i18n="help.copy">Copy report</button>
+        <a id="linkIssue" class="button" target="_blank" rel="noopener noreferrer" data-i18n="help.issue">Report a problem on GitHub</a>
+      </div>
+      <div id="helpResult" class="test"></div>
+    </fieldset>
     <fieldset class="about">
       <legend data-i18n="about.title">About</legend>
       <p id="aboutText" class="muted small"></p>

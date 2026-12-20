@@ -7,8 +7,10 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column}
 .muted{color:var(--muted)} .small{font-size:12px}
-button,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
-button:hover{background:#2e3035} button.primary{background:#2f6f3a;border-color:#3c8a48}
+button,select,a.button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+a.button{text-decoration:none;display:inline-block}
+#logPath{color:var(--text);word-break:break-all;user-select:text}
+button:hover,a.button:hover{background:#2e3035} button.primary{background:#2f6f3a;border-color:#3c8a48}
 button.danger{border-color:#6b2b2b} button.danger:hover{background:#4a1f1f}
 
 header#top{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none;min-width:0}
@@ -108,3 +110,4 @@ dialog input,dialog select{background:#111214;border:1px solid var(--line);color
 .about p{margin:2px 0;line-height:1.45}
 .test{min-height:20px;font-size:13px;margin:0 0 10px}
 .test.ok{color:var(--accent)} .test.err{color:var(--err)}
+.test:empty{display:none}
