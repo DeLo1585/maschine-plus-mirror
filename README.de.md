@@ -1,4 +1,4 @@
-# M+ Mirror (v0.9.0)
+# M+ Mirror (v0.9.2)
 
 [English](README.md) · **Deutsch**
 
@@ -8,6 +8,17 @@ Spiegelt eine Maschine+ (Firmware 2.4) auf den Computer: beide Displays als Bild
 
 **Inoffiziell, kostenlos und nicht kommerziell.** Keine Verbindung zu Native Instruments – siehe [Haftungsausschluss](#haftungsausschluss).
 
+## Download
+Das Paket für dein System gibt es im [aktuellen Release](https://github.com/DeLo1585/maschine-plus-mirror/releases/latest):
+
+| System | Datei | Starten mit |
+|---|---|---|
+| Windows 10/11 | `mplus-mirror-<version>-windows.zip` | Doppelklick auf `start.cmd` |
+| macOS | `mplus-mirror-<version>-macos.zip` | Doppelklick auf `start.command` |
+| Linux | `mplus-mirror-<version>-linux.tar.gz` | `./start.sh` |
+
+Irgendwohin entpacken, zum Beispiel in den Dokumente-Ordner. Alle Pakete brauchen Node.js (siehe unten). `SHA256SUMS.txt` im Release enthält die Prüfsummen der Dateien.
+
 ## Voraussetzungen
 - Node.js 18.17 oder neuer (Windows, macOS oder Linux), keine weiteren Pakete
 - An der Maschine+: Settings → SYSTEM → ADVANCED → MCP Server an
@@ -15,7 +26,8 @@ Spiegelt eine Maschine+ (Firmware 2.4) auf den Computer: beide Displays als Bild
 
 ## Start und Beenden
 - Windows: Doppelklick auf `start.cmd`
-- macOS/Linux: `./start.sh`
+- macOS: Doppelklick auf `start.command`. Beim ersten Mal verweigert macOS eventuell das Öffnen einer aus dem Internet geladenen Datei: Rechtsklick, **Öffnen** wählen und bestätigen.
+- Linux: `./start.sh`
 - oder überall: `npm start`
 
 Das Programm öffnet sich in einem eigenen Fenster (Edge oder Chrome im App-Modus, ohne Adressleiste). Gibt es keinen davon, öffnet es den Standardbrowser. Einstellbar unter Einstellungen → „Beim Start öffnen“.
@@ -83,7 +95,8 @@ Farbnummern → RGB in `public/app.js` (`PALETTE`). Gemessen: 0, 1, 3, 6, 8, 10.
 - `src/i18n.mjs`, `public/i18n/` – Übersetzungen
 - `public/` – Oberfläche
 - `bench.mjs`, `bench.cmd` – Bildraten-Test
-- `start.cmd`, `start.sh` – Starter
+- `start.cmd`, `start.command`, `start.sh` – Starter für Windows, macOS, Linux
+- `scripts/package.sh` – baut die Download-Pakete (`npm run package`, für Maintainer)
 - `package.json`, `LICENSE` (MIT)
 
 ## Haftungsausschluss

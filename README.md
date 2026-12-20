@@ -1,4 +1,4 @@
-# M+ Mirror (v0.9.0)
+# M+ Mirror (v0.9.2)
 
 **English** · [Deutsch](README.de.md)
 
@@ -8,6 +8,17 @@ Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, pl
 
 **Unofficial, free and non-commercial.** Not affiliated with Native Instruments – see [Disclaimer](#disclaimer).
 
+## Download
+Get the package for your system from the [latest release](https://github.com/DeLo1585/maschine-plus-mirror/releases/latest):
+
+| System | File | Start with |
+|---|---|---|
+| Windows 10/11 | `mplus-mirror-<version>-windows.zip` | double-click `start.cmd` |
+| macOS | `mplus-mirror-<version>-macos.zip` | double-click `start.command` |
+| Linux | `mplus-mirror-<version>-linux.tar.gz` | `./start.sh` |
+
+Unpack it anywhere, for example in your Documents folder. All packages need Node.js (see below). `SHA256SUMS.txt` in the release lists the checksums of the files.
+
 ## Requirements
 - Node.js 18.17 or newer (Windows, macOS or Linux), no other packages
 - On the Maschine+: Settings → SYSTEM → ADVANCED → MCP Server on
@@ -15,7 +26,8 @@ Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, pl
 
 ## Start and quit
 - Windows: double-click `start.cmd`
-- macOS/Linux: `./start.sh`
+- macOS: double-click `start.command`. The first time, macOS may refuse to open a file downloaded from the internet: right-click it, choose **Open** and confirm.
+- Linux: `./start.sh`
 - or anywhere: `npm start`
 
 The program opens in its own window (Edge or Chrome in app mode, without an address bar). If neither is installed, it opens your default browser (for example Firefox or Safari). You can change this under Settings → "Open on start", or open `http://localhost:8765` yourself in any browser.
@@ -84,7 +96,8 @@ Maschine color numbers → RGB in `public/app.js` (`PALETTE`). Measured: 0, 1, 3
 - `src/i18n.mjs`, `public/i18n/` – translations
 - `public/` – interface
 - `bench.mjs`, `bench.cmd` – frame rate test
-- `start.cmd`, `start.sh` – launchers
+- `start.cmd`, `start.command`, `start.sh` – launchers for Windows, macOS, Linux
+- `scripts/package.sh` – builds the download packages (`npm run package`, for maintainers)
 - `package.json`, `LICENSE` (MIT)
 
 ## Disclaimer
