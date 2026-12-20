@@ -2,6 +2,13 @@
 
 All notable changes to M+ Mirror are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.5] – 2026-12-20
+
+### Fixed
+- Unstable connections (for example over Wi-Fi) no longer start a new session on the Maschine after every dropped request. Previously a single failed request, even an unimportant one, made M+ Mirror reconnect, which filled the console with "Connected to …" and put extra load on the Maschine.
+- A request that fails because the connection was dropped is now sent once more right away. All requests only read, so this is safe.
+- A new session is only started when the Maschine reports that the session has expired (for example after a restart) or after three failed requests in a row. Parallel requests share one connection attempt instead of each opening its own session.
+
 ## [0.9.4] – 2026-12-20
 
 ### Added
@@ -40,6 +47,7 @@ First public release.
 - At most 3 parallel requests to the Maschine, 10 s timeout, 5 MB response limit, polling intervals of at least 200 ms.
 - `settings.json` is validated at every start.
 
+[0.9.5]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.5
 [0.9.4]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.4
 [0.9.3]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.3
 [0.9.2]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.2

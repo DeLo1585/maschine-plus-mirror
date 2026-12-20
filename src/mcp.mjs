@@ -37,9 +37,23 @@ function release() {
 
 const MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 
+// Network errors where the request most likely never got an answer, for example a dropped
+// Wi-Fi packet or a connection the Maschine closed while it was being reused. All calls of
+// M+ Mirror only read, so such a request is simply sent once more.
+const RETRY_CODES = new Set(["ECONNRESET", "UND_ERR_SOCKET", "UND_ERR_CLOSED", "EPIPE", "ECONNABORTED", "ETIMEDOUT"]);
+const isRetryable = (err) => RETRY_CODES.has(err?.cause?.code) || RETRY_CODES.has(err?.code);
+
+// A session is only started again after this many failed calls in a row (or when the
+// Maschine says the session expired). A single network hiccup keeps the session.
+const FAILURES_BEFORE_RECONNECT = 3;
+
 export class McpClient {
-  constructor(url, { timeoutMs = 10000, clientName = "mplus-mirror" } = {}) {
+  #connecting = null;
+  #failures = 0;
+
+  constructor(url, { timeoutMs = 10000, clientName = "mplus-mirror", onConnect = null } = {}) {
     this.url = url;
+    this.onConnect = onConnect;   // called once per new session
     this.timeoutMs = timeoutMs;
     this.clientName = clientName;
     this.sessionId = null;
@@ -105,7 +119,16 @@ export class McpClient {
     return JSON.parse(text);
   }
 
-  async connect() {
+  // Starts a session. Calls that arrive while a session is being started wait for the same one,
+  // so parallel requests never open several sessions on the Maschine.
+  connect() {
+    if (!this.#connecting) {
+      this.#connecting = this.#initialize().finally(() => { this.#connecting = null; });
+    }
+    return this.#connecting;
+  }
+
+  async #initialize() {
     this.sessionId = null;
     this.ready = false;
     const res = await this.#post({
@@ -123,6 +146,8 @@ export class McpClient {
     this.serverInfo = res?.result?.serverInfo || null;
     await this.#post({ jsonrpc: "2.0", method: "notifications/initialized" });
     this.ready = true;
+    this.#failures = 0;
+    this.onConnect?.(this.serverInfo);
     return this.serverInfo;
   }
 
@@ -131,16 +156,21 @@ export class McpClient {
     if (name === "get_hardware_screenshot") args = {};
     if (!this.ready) await this.connect();
     let res;
-    try {
-      res = await this.#post({
-        jsonrpc: "2.0",
-        id: this.nextId++,
-        method: "tools/call",
-        params: { name, arguments: args },
-      });
-    } catch (err) {
-      this.ready = false;
-      throw err;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        res = await this.#post({
+          jsonrpc: "2.0",
+          id: this.nextId++,
+          method: "tools/call",
+          params: { name, arguments: args },
+        });
+        this.#failures = 0;
+        break;
+      } catch (err) {
+        if (attempt === 1 && this.ready && isRetryable(err)) continue;   // read-only: safe to repeat once
+        if (++this.#failures >= FAILURES_BEFORE_RECONNECT) this.ready = false;
+        throw err;
+      }
     }
     if (res?.error) throw new Error(`${name}: ${res.error.message}`);
     const result = res?.result || {};

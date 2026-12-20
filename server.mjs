@@ -142,7 +142,7 @@ saveSettings(settings); // creates the file, or stores new and corrected fields
 
 // ---------- State ----------
 
-let client = new McpClient(buildUrl(settings));
+let client = newClient();
 let reconnectRequested = false;
 let paused = false;
 
@@ -172,21 +172,22 @@ const errText = (err) =>
 
 // ---------- Connection (shared by all loops) ----------
 
-let connecting = null;
+function newClient() {
+  const c = new McpClient(buildUrl(settings), {
+    onConnect: (info) => { status.serverInfo = info; console.log(t("log.connected", { url: c.url })); },
+  });
+  return c;
+}
+
 async function ensureConnected() {
   if (reconnectRequested) {
     reconnectRequested = false;
-    client = new McpClient(buildUrl(settings));
+    client = newClient();
     status.connected = false;
   }
-  if (client.ready) return client;
-  if (!connecting) {
-    const c = client;
-    connecting = c.connect()
-      .then((info) => { status.serverInfo = info; console.log(t("log.connected", { url: c.url })); return c; })
-      .finally(() => { connecting = null; });
-  }
-  return connecting;
+  const c = client;
+  if (!c.ready) await c.connect();   // parallel loops share one connect (see McpClient.connect)
+  return c;
 }
 
 let lastLoggedError = null;
@@ -202,7 +203,7 @@ function reportError(err) {
   lastLoggedError = msg;
   status.error = msg;
   status.connected = false;
-  client.ready = false;
+  // the session itself is only restarted by McpClient (expired session or several failures in a row)
 }
 
 function publishState(next) {

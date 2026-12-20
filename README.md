@@ -1,4 +1,4 @@
-# M+ Mirror (v0.9.4)
+# M+ Mirror (v0.9.5)
 
 Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, plus the pads, groups and the buttons whose state the Maschine+ MCP server provides. The view scales to the window size. The program only reads and never changes anything on the Maschine.
 
