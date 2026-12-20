@@ -8,7 +8,7 @@
 </head>
 <body>
 <header id="top">
-  <div class="brand"><span id="dot" class="dot"></span><strong>M+ Mirror</strong><span id="ver" class="muted"></span></div>
+  <div class="brand"><span id="dot" class="dot"></span><strong>M+ Mirror</strong><span id="ver" class="muted"></span><a id="update" class="update" target="_blank" rel="noopener noreferrer" hidden></a></div>
   <div class="info">
     <span id="project" class="project">–</span>
     <span class="chip"><span id="bpm">–</span> BPM</span>
@@ -107,6 +107,14 @@
             <option value="browser" data-i18n="settings.openBrowser">default browser (tab)</option>
             <option value="app" data-i18n="settings.openApp">own window (Edge/Chrome)</option>
             <option value="none" data-i18n="settings.openNone">nothing</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="settings.updateCheck">Check for updates</span>
+          <select name="updateCheck">
+            <option value="true" data-i18n="settings.updateOn">daily on GitHub</option>
+            <option value="false" data-i18n="settings.updateOff">off</option>
           </select>
         </label>
         <label><span data-i18n="settings.uiPort">Port of this interface</span><input name="uiPort" type="number" min="1024" max="65535" required></label>

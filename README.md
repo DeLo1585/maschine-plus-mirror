@@ -1,4 +1,4 @@
-# M+ Mirror (v0.9.3)
+# M+ Mirror (v0.9.4)
 
 Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, plus the pads, groups and the buttons whose state the Maschine+ MCP server provides. The view scales to the window size. The program only reads and never changes anything on the Maschine.
 
@@ -64,6 +64,12 @@ The program opens as a tab in your default browser. You can switch to its own wi
 - **Pause** / **space bar:** pauses polling.
 - Hovering over a button shows where its state comes from.
 - The text of the status line at the bottom can be selected and copied.
+- **Update** button (top left, next to the name): appears when a newer version is available on GitHub and opens its download page.
+
+## Update check
+M+ Mirror asks GitHub at start and then once a day whether a newer release exists (`https://api.github.com/repos/DeLo1585/maschine-plus-mirror/releases/latest`, or the release page on `github.com` if the API refuses, for example because its hourly limit is used up on a shared network). If there is one, a green **Update** button appears next to the name and the console shows the link. Nothing is downloaded or installed automatically: you download the new package yourself, unpack it and copy your `settings.json` over.
+
+The request contains no data about you or your Maschine. Like every website, GitHub sees your IP address. Without internet, or if GitHub doesn't answer, the check stays silent and tries again a day later. Switch it off under Settings → Program → "Check for updates" → "off" (`"updateCheck": false` in `settings.json`).
 
 ## What is shown
 | Element | State | Source |
@@ -104,6 +110,7 @@ Maschine color numbers → RGB in `public/app.js` (`PALETTE`). Measured: 0, 1, 3
 
 ## Safety
 - **Read-only by design.** `src/mcp.mjs` contains a fixed list of the read-only MCP tools M+ Mirror may call (`READ_ONLY_TOOLS`). Every other tool is refused before a request leaves your computer. The display screenshot is always requested without arguments, so it never writes a file on the Maschine.
+- **Update check** is the only connection outside your local network. It only reads the latest release number from GitHub's public API, builds the download link itself and can be switched off (see [Update check](#update-check)).
 - **Local only.** The interface listens on `127.0.0.1` and is not reachable from other devices. It only answers requests addressed to `localhost`/`127.0.0.1`, and changes need a JSON request with its own header, so other websites in your browser can't control it.
 - **`settings.json`** is checked at every start. Invalid values fall back to the default and are reported in the console.
 - **The Maschine+ MCP server itself has no password** and can be reached by every device on your network, by M+ Mirror and by any other MCP client. Switch it on only while you need it and only on networks you trust, as Native Instruments also recommends.
@@ -120,6 +127,7 @@ Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](
 ## Files
 - `server.mjs` – program: MCP polling, local web server (127.0.0.1 only), opens the browser tab or window
 - `src/mcp.mjs` – small MCP client (Streamable HTTP)
+- `src/update.mjs` – optional update check against GitHub
 - `src/i18n.mjs`, `public/i18n/` – translations
 - `public/` – interface
 - `docs/images/` – screenshots for this README
@@ -132,7 +140,7 @@ Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](
 ## Disclaimer
 **Unofficial project.** M+ Mirror is a free, non-commercial hobby project. It is not affiliated with, endorsed, sponsored or supported by Native Instruments or any of its affiliates. Native Instruments, Maschine and Maschine+ are trademarks of their respective owners. They are used here only to describe which device this tool works with.
 
-**No connection to Native Instruments.** The program only talks to the Maschine+ in your own local network, through the MCP server built into its firmware. It makes no connections to the internet or to any Native Instruments service, collects no data and sends no telemetry.
+**No connection to Native Instruments.** The program only talks to the Maschine+ in your own local network, through the MCP server built into its firmware. It makes no connections to any Native Instruments service, collects no data and sends no telemetry. Its only connection to the internet is the optional update check, which asks GitHub for the number of the latest release and can be switched off.
 
 **No support from Native Instruments.** Please don't contact Native Instruments support about this tool. Questions and bug reports belong in this project's issue tracker.
 

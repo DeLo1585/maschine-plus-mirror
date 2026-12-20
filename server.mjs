@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpClient, buildUrl } from "./src/mcp.mjs";
 import { translator, languages } from "./src/i18n.mjs";
+import { fetchLatest, isNewer } from "./src/update.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
@@ -29,6 +30,7 @@ const DEFAULTS = {
   uiPort: 8765,
   lang: "en",            // language of interface, messages and console (see public/i18n)
   openWindow: "browser", // browser = tab in the default browser, app = own window (Edge/Chrome), none = open nothing
+  updateCheck: true,     // ask GitHub once a day whether a newer version exists (src/update.mjs)
 };
 
 // Lower limits keep the load on the Maschine reasonable (see also MAX_PARALLEL in src/mcp.mjs).
@@ -87,6 +89,11 @@ function validateSettings(input, base = settings) {
   if (input.openWindow !== undefined) {
     if (!["app", "browser", "none"].includes(input.openWindow)) errors.push(t("val.openWindow"));
     else s.openWindow = input.openWindow;
+  }
+  if (input.updateCheck !== undefined) {
+    if (input.updateCheck === true || input.updateCheck === "true") s.updateCheck = true;
+    else if (input.updateCheck === false || input.updateCheck === "false") s.updateCheck = false;
+    else errors.push(t("val.updateCheck"));
   }
   return { s, errors };
 }
@@ -204,6 +211,21 @@ function publishState(next) {
   if (changed) {
     status.stateTime = Date.now();
     for (const w of stateWaiters.splice(0)) w();
+  }
+}
+
+// ---------- Update check (optional, the only connection outside the local network) ----------
+
+let update = null;   // { version, url } when GitHub has a newer release, otherwise null
+async function checkUpdate() {
+  if (!settings.updateCheck) { update = null; return; }
+  try {
+    const latest = await fetchLatest(VERSION);
+    const next = isNewer(latest.version, VERSION) ? latest : null;
+    if (next && next.version !== update?.version) console.log(t("log.update", { v: next.version, url: next.url }));
+    update = next;
+  } catch {
+    // offline, blocked or rate limited: no message, the next check comes in a day
   }
 }
 
@@ -335,7 +357,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === "/api/state" && req.method === "GET") {
       // long poll: with ?after=… the answer comes as soon as something changes, at the latest after 1 s
       const after = Number(u.searchParams.get("after") || 0);
-      const send = () => sendJson(res, 200, { version: VERSION, paused, settings, status, device, url: client.url, languages: LANGS });
+      const send = () => sendJson(res, 200, { version: VERSION, update, paused, settings, status, device, url: client.url, languages: LANGS });
       if (!u.searchParams.has("after") || status.stateTime > after) return send();
       return longPoll(req, res, stateWaiters, 1000, send);
     }
@@ -384,9 +406,11 @@ const server = http.createServer(async (req, res) => {
       if (errors.length) return sendJson(res, 400, { ok: false, error: errors.join("; ") });
       const uiPortChanged = s.uiPort !== settings.uiPort;
       const urlChanged = buildUrl(s) !== buildUrl(settings);
+      const updateCheckChanged = s.updateCheck !== settings.updateCheck;
       settings = s;
       saveSettings(settings);
       if (urlChanged) reconnectRequested = true;
+      if (updateCheckChanged) checkUpdate();
       console.log(t("log.saved"));
       return sendJson(res, 200, { ok: true, settings, restartNeeded: uiPortChanged });
     }
@@ -417,6 +441,8 @@ server.listen(settings.uiPort, "127.0.0.1", () => {
   console.log(t("log.start", { v: VERSION, url: `http://localhost:${settings.uiPort}` }));
   console.log(t("log.maschine", { url: client.url }));
   startLoops();
+  checkUpdate();
+  setInterval(checkUpdate, 24 * 60 * 60 * 1000);
   if (!process.argv.includes("--no-open")) openUi(`http://localhost:${settings.uiPort}`);
 });
 

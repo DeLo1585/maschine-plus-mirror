@@ -2,6 +2,15 @@
 
 All notable changes to M+ Mirror are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.4] – 2026-12-20
+
+### Added
+- Update check: M+ Mirror asks GitHub at start and once a day whether a newer release exists. If so, a green **Update** button appears next to the name at the top left and opens the download page. Nothing is downloaded automatically. Can be switched off under Settings → Program → "Check for updates".
+
+### Changed
+- The about text, README, CONTRIBUTING and SECURITY describe the update check as the only connection outside the local network.
+- Releases are now built by a GitHub Actions workflow (Actions → Release → Run workflow) that reads the version from `package.json` and the notes from this changelog.
+
 ## [0.9.3] – 2026-12-20
 
 ### Changed
@@ -31,5 +40,6 @@ First public release.
 - At most 3 parallel requests to the Maschine, 10 s timeout, 5 MB response limit, polling intervals of at least 200 ms.
 - `settings.json` is validated at every start.
 
+[0.9.4]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.4
 [0.9.3]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.3
 [0.9.2]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.2

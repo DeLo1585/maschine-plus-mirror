@@ -16,6 +16,7 @@ Examples of problems worth reporting:
 - M+ Mirror sends anything other than read-only requests to the Maschine+, or writes files on it
 - the interface can be reached from other devices, or another website in your browser can control it
 - files outside the program folder can be read through the interface
+- the update check contacts anything other than `api.github.com` and `github.com`, sends data about you or your Maschine, or downloads or runs anything
 - `settings.json` or responses from the Maschine can make the program run commands or crash in a way that affects the computer
 
 ## What is out of scope

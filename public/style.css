@@ -15,6 +15,8 @@ header#top{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bott
 .brand{flex:none}
 .brand{display:flex;align-items:center;gap:8px}
 .dot{width:10px;height:10px;border-radius:50%;background:#666}
+.update{background:var(--accent);color:#06130a;font-weight:600;border-radius:12px;padding:2px 10px;text-decoration:none;white-space:nowrap}
+.update:hover{filter:brightness(1.12)} .update[hidden]{display:none}
 .dot.ok{background:var(--accent);box-shadow:0 0 8px var(--accent)} .dot.err{background:var(--err);box-shadow:0 0 8px var(--err)}
 .info{display:flex;gap:8px;align-items:center;flex:1;justify-content:center;flex-wrap:nowrap;overflow:hidden;min-width:0}
 .info .project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:40px}

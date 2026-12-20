@@ -28,7 +28,7 @@ These rules keep the tool safe and easy to use. Pull requests that break them ca
 - **Gentle on the hardware.** Keep the limits: at most 3 parallel requests, intervals of at least 200 ms. The Maschine+ must keep making music while it is mirrored.
 - **Local only.** The interface listens on `127.0.0.1` only. Don't weaken the Host, Origin and header checks in `server.mjs`.
 - **No dependencies.** Only Node.js built-ins and plain HTML, CSS and JavaScript, no build step.
-- **No connection to the internet** and no telemetry.
+- **No other connections to the internet** than the optional update check in `src/update.mjs`, and no telemetry.
 - **English** for code, comments, commit messages and documentation.
 - **All languages.** New interface texts go into every file in `public/i18n/`. If you can't translate one, use the English text and mention it in the pull request.
 
@@ -38,6 +38,11 @@ Copy `public/i18n/en.json` to `public/i18n/<code>.json` (two-letter code, for ex
 ## Pull requests
 - One topic per pull request, with a short description of what and why.
 - Update `README.md` and `CHANGELOG.md` (section "Unreleased") if users notice the change.
+
+## Releases (maintainer)
+1. Raise `version` in `package.json` and add a section `## [x.y.z] – date` to `CHANGELOG.md`.
+2. Push to `main`.
+3. Actions → **Release** → **Run workflow** → **Run workflow**. GitHub builds the packages and checksums, creates the tag and publishes the release with the notes from the changelog.
 - Fill in the checklist of the pull request template.
 
 ## Using AI tools

@@ -271,6 +271,13 @@ async function stateLoop() {
       if (Date.now() - viewChangedAt > 1500) applyView(st.settings.view);
       await setLang(st.settings.lang || "en");
       $("ver").textContent = "v" + st.version;
+      const up = $("update");
+      if (st.update) {
+        up.href = st.update.url;
+        up.textContent = t("btn.update", { v: st.update.version });
+        up.title = t("title.update", { v: st.update.version });
+      }
+      up.hidden = !st.update;
       $("btnPause").textContent = paused ? t("btn.resume") : t("btn.pause");
       $("dot").className = "dot " + (st.status.connected ? "ok" : st.status.error ? "err" : "");
       if (st.status.stateTime && st.status.stateTime !== lastState) {
@@ -367,7 +374,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------- Settings ----------
 const form = $("form");
-const fields = ["host", "port", "lang", "view", "screenshotIntervalMs", "fadeMs", "padsIntervalMs", "infoIntervalMs", "uiPort", "openWindow"];
+const fields = ["host", "port", "lang", "view", "screenshotIntervalMs", "fadeMs", "padsIntervalMs", "infoIntervalMs", "uiPort", "openWindow", "updateCheck"];
 const formData = () => Object.fromEntries(fields.map((k) => [k, form.elements[k].value]));
 function updatePreview() {
   const v = formData();
