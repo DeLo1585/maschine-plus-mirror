@@ -1,12 +1,14 @@
 name: Release
 
-# Started by hand: Actions → Release → Run workflow → enter the version.
+# Started by hand: Actions → Release → Run workflow → Run workflow.
+# The version comes from package.json, the release notes from CHANGELOG.md.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, without v (must match package.json, e.g. 0.9.4)"
-        required: true
+        description: "Optional: version to check against package.json, e.g. 0.9.4 (leave empty)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -26,7 +28,7 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           PKG=$(node -p "require('./package.json').version")
-          if [ "$PKG" != "$INPUT_VERSION" ]; then
+          if [ -n "$INPUT_VERSION" ] && [ "$PKG" != "$INPUT_VERSION" ]; then
             echo "::error::package.json says $PKG, not $INPUT_VERSION"; exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/v$PKG" >/dev/null; then
