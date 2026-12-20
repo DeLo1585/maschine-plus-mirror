@@ -1,6 +1,6 @@
 {
   "name": "mplus-mirror",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Unofficial, free and non-commercial tool that mirrors the displays, pads and buttons of a Maschine+ on your computer via its built-in MCP server. Read-only, no dependencies. Not affiliated with Native Instruments.",
   "type": "module",
   "private": true,

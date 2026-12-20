@@ -1,4 +1,4 @@
-# M+ Mirror (v0.9.2)
+# M+ Mirror (v0.9.3)
 
 Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, plus the pads, groups and the buttons whose state the Maschine+ MCP server provides. The view scales to the window size. The program only reads and never changes anything on the Maschine.
 
@@ -14,6 +14,11 @@ Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, pl
 | ![Displays-only view, the two displays fill the window](docs/images/displays-only.webp) | ![Settings dialog with connection, display, program and about sections](docs/images/settings.webp) |
 
 The displays are real screenshots taken from a Maschine+ through its MCP server. The pads and buttons are drawn by M+ Mirror from the state the Maschine+ reports.
+
+## How it works
+M+ Mirror is a small local web app. A Node.js program on your computer asks the MCP server of the Maschine+ for its state over your network and shows the result as a web page at `http://localhost:8765`. Only your own computer can open this page.
+
+By default the page opens as a tab in your default browser, whichever you use (Edge, Chrome, Firefox, Safari and others). If you prefer a separate window without address bar and tabs, choose Settings → Program → "Open on start" → "own window (Edge/Chrome)". M+ Mirror then opens Edge or Chrome in app mode, or your default browser if neither is installed.
 
 ## Download
 Get the package for your system from the [latest release](https://github.com/DeLo1585/maschine-plus-mirror/releases/latest):
@@ -31,15 +36,24 @@ Unpack it anywhere, for example in your Documents folder. All packages need Node
 - On the Maschine+: Settings → SYSTEM → ADVANCED → MCP Server on
 - Computer and Maschine on the same network
 
+## Tested on
+| | |
+|---|---|
+| Maschine+ | firmware 2.4.0 |
+| Computer | Windows 11 (x64), Node.js 26 |
+| Browser | Microsoft Edge |
+
+Last full test on a real Maschine+: version 0.9.2. The macOS and Linux packages are built from the same code but haven't been tested on real machines yet. If you use them, please let me know in an [issue](https://github.com/DeLo1585/maschine-plus-mirror/issues) whether they work.
+
 ## Start and quit
 - Windows: double-click `start.cmd`
 - macOS: double-click `start.command`. The first time, macOS may refuse to open a file downloaded from the internet: right-click it, choose **Open** and confirm.
 - Linux: `./start.sh`
 - or anywhere: `npm start`
 
-The program opens in its own window (Edge or Chrome in app mode, without an address bar). If neither is installed, it opens your default browser (for example Firefox or Safari). You can change this under Settings → "Open on start", or open `http://localhost:8765` yourself in any browser.
+The program opens as a tab in your default browser. You can switch to its own window or to opening nothing under Settings → "Open on start" (see [How it works](#how-it-works)), and you can always open `http://localhost:8765` yourself in any browser.
 
-**Quit** (top right) stops the program and closes the console window. The console only stays open after an error, so you can read the message.
+**Quit** (top right) stops the program and closes the console window. The console only stays open after an error, so you can read the message. Browsers don't let a page close its own tab, so close the tab yourself afterwards (the own window closes automatically).
 
 `settings.json` is created on first start. Don't overwrite it when updating, so your settings are kept.
 
@@ -97,8 +111,14 @@ Maschine color numbers → RGB in `public/app.js` (`PALETTE`). Measured: 0, 1, 3
 ## Measuring the frame rate
 `bench.cmd` (or `npm run bench`) measures at 1, 2, 4 and 5 images per second (down to the 200 ms minimum) and stops at the first audio overload. Pause M+ Mirror first and let a project play on the Maschine.
 
+## Made with Claude
+I make no secret of it: M+ Mirror was built together with [Claude](https://claude.ai), the AI assistant by Anthropic. It's my way of creating the tools I need. I describe what the tool should do, test every version on my own Maschine+ and decide what goes in, and Claude writes most of the code and documentation. That's why Claude also shows up as a contributor in this repository.
+
+## Contributing
+Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security problems please report privately as described in [SECURITY.md](SECURITY.md). What changed in each version is listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Files
-- `server.mjs` – program: MCP polling, local web server (127.0.0.1 only), opens the window
+- `server.mjs` – program: MCP polling, local web server (127.0.0.1 only), opens the browser tab or window
 - `src/mcp.mjs` – small MCP client (Streamable HTTP)
 - `src/i18n.mjs`, `public/i18n/` – translations
 - `public/` – interface
@@ -107,6 +127,7 @@ Maschine color numbers → RGB in `public/app.js` (`PALETTE`). Measured: 0, 1, 3
 - `start.cmd`, `start.command`, `start.sh` – launchers for Windows, macOS, Linux
 - `scripts/package.sh` – builds the download packages (`npm run package`, for maintainers)
 - `package.json`, `LICENSE` (MIT)
+- `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/` – project information and templates
 
 ## Disclaimer
 **Unofficial project.** M+ Mirror is a free, non-commercial hobby project. It is not affiliated with, endorsed, sponsored or supported by Native Instruments or any of its affiliates. Native Instruments, Maschine and Maschine+ are trademarks of their respective owners. They are used here only to describe which device this tool works with.

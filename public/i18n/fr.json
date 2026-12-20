@@ -19,7 +19,7 @@
   "label.pads": "PADS",
 
   "ended.title": "M+ Mirror a été fermé",
-  "ended.text": "Vous pouvez maintenant fermer cette fenêtre.",
+  "ended.text": "Vous pouvez maintenant fermer cette fenêtre ou cet onglet.",
   "confirm.exit": "Quitter M+ Mirror ?",
 
   "settings.title": "Réglages",
@@ -40,7 +40,7 @@
   "settings.language": "Langue",
   "settings.openWindow": "Au démarrage, ouvrir",
   "settings.openApp": "une fenêtre dédiée (Edge/Chrome)",
-  "settings.openBrowser": "le navigateur par défaut",
+  "settings.openBrowser": "le navigateur par défaut (onglet)",
   "settings.openNone": "rien",
   "settings.uiPort": "Port de cette interface",
   "settings.restartNote": "La fenêtre et le port s'appliquent au prochain démarrage.",

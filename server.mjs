@@ -28,7 +28,7 @@ const DEFAULTS = {
   view: "full",          // full = displays + pads/buttons, displays = displays only
   uiPort: 8765,
   lang: "en",            // language of interface, messages and console (see public/i18n)
-  openWindow: "app",     // app = own window (Edge/Chrome), browser = default browser, none = open nothing
+  openWindow: "browser", // browser = tab in the default browser, app = own window (Edge/Chrome), none = open nothing
 };
 
 // Lower limits keep the load on the Maschine reasonable (see also MAX_PARALLEL in src/mcp.mjs).

@@ -19,7 +19,7 @@
   "label.pads": "PADS",
 
   "ended.title": "M+ Mirror has been closed",
-  "ended.text": "You can close this window now.",
+  "ended.text": "You can close this window or tab now.",
   "confirm.exit": "Quit M+ Mirror?",
 
   "settings.title": "Settings",
@@ -40,7 +40,7 @@
   "settings.language": "Language",
   "settings.openWindow": "Open on start",
   "settings.openApp": "own window (Edge/Chrome)",
-  "settings.openBrowser": "default browser",
+  "settings.openBrowser": "default browser (tab)",
   "settings.openNone": "nothing",
   "settings.uiPort": "Port of this interface",
   "settings.restartNote": "Window and port take effect at the next start.",

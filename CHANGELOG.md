@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to M+ Mirror are listed here. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.9.3] – 2026-12-20
+
+### Changed
+- M+ Mirror now opens as a tab in your default browser by default, so it works out of the box with any browser. The own window (Edge/Chrome in app mode) is still available under Settings → Program → "Open on start". Existing installations keep the setting stored in their `settings.json`.
+- The closing message now mentions that a browser tab has to be closed by hand.
+- README: new sections "How it works", "Tested on", "Made with Claude" and "Contributing".
+
+### Added
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, this changelog and a pull request template.
+
+## [0.9.2] – 2026-12-20
+
+First public release.
+
+### Added
+- Mirrors both displays of a Maschine+ (firmware 2.4) via its built-in MCP server, with crossfade and fit-to-window scaling.
+- Pads 1–16, groups A–H, PLAY, REC, RESTART (loop), PAD MODE, KEYBOARD, CHORDS, STEP and LOCK, drawn in hardware style from the state the Maschine+ reports.
+- Header with project, BPM, CPU, scale, Link and Ideas/Song.
+- "Displays only" view (key V), display screenshot (key S), pause (space bar).
+- Settings dialog with connection test; languages English, German, French and Spanish.
+- Frame rate test (`bench.cmd`, `npm run bench`).
+- Download packages for Windows, macOS and Linux with SHA-256 checksums.
+
+### Security
+- Read-only allowlist of MCP tools; every other tool is refused before a request leaves the computer.
+- Interface only on `127.0.0.1`, Host and Origin checks, custom header for changes.
+- At most 3 parallel requests to the Maschine, 10 s timeout, 5 MB response limit, polling intervals of at least 200 ms.
+- `settings.json` is validated at every start.
+
+[0.9.3]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.3
+[0.9.2]: https://github.com/DeLo1585/maschine-plus-mirror/releases/tag/v0.9.2

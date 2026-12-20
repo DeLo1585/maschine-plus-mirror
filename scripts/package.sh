@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/.."
 VERSION=$(node -p "require('./package.json').version")
 NAME="mplus-mirror-$VERSION"
-COMMON="server.mjs bench.mjs package.json LICENSE README.md src public"
+COMMON="server.mjs bench.mjs package.json LICENSE README.md CHANGELOG.md src public"
 rm -rf dist && mkdir -p dist/tmp
 
 build() { # $1 = os, $2 = extra files
