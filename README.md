@@ -2,9 +2,18 @@
 
 Mirrors a Maschine+ (firmware 2.4) on your computer: both displays as images, plus the pads, groups and the buttons whose state the Maschine+ MCP server provides. The view scales to the window size. The program only reads and never changes anything on the Maschine.
 
+![M+ Mirror showing both displays, the pads and the buttons of a Maschine+](docs/images/main.webp)
+
 **Purpose:** a local helper while you set up your Maschine+ – checking sounds, pads, scripts and skins, or taking screenshots of the displays on your computer. It is not meant for live performance.
 
 **Unofficial, free and non-commercial.** Not affiliated with Native Instruments – see [Disclaimer](#disclaimer).
+
+## Screenshots
+| Displays only (key V) | Settings |
+|---|---|
+| ![Displays-only view, the two displays fill the window](docs/images/displays-only.webp) | ![Settings dialog with connection, display, program and about sections](docs/images/settings.webp) |
+
+The displays are real screenshots taken from a Maschine+ through its MCP server. The pads and buttons are drawn by M+ Mirror from the state the Maschine+ reports.
 
 ## Download
 Get the package for your system from the [latest release](https://github.com/DeLo1585/maschine-plus-mirror/releases/latest):
@@ -93,6 +102,7 @@ Maschine color numbers → RGB in `public/app.js` (`PALETTE`). Measured: 0, 1, 3
 - `src/mcp.mjs` – small MCP client (Streamable HTTP)
 - `src/i18n.mjs`, `public/i18n/` – translations
 - `public/` – interface
+- `docs/images/` – screenshots for this README
 - `bench.mjs`, `bench.cmd` – frame rate test
 - `start.cmd`, `start.command`, `start.sh` – launchers for Windows, macOS, Linux
 - `scripts/package.sh` – builds the download packages (`npm run package`, for maintainers)
